@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Midwest Macabre</title>
+    <link rel="preload" href="font.ttf" as="font" type="font/ttf" crossorigin>
+    <style>
+      /* The loading screen is laid out for 1920 x 1080, like the title screen, so the title card stays put when the game takes over. --u is one of those pixels. */
+      @font-face { font-family: "Oleo Script"; src: url("font.ttf"); font-display: block; }
+      :root { --u: min(100vw / 1920, 100vh / 1080); --loaded: 0; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #2f2058; }
+      #game { display: block; width: 100%; height: 100%; outline: none; }
+      #loading { position: fixed; inset: 0; transition: opacity 0.4s; font-family: "Oleo Script", Georgia, serif; text-align: center;
+        background: linear-gradient(192deg, #2f2058 0 24%, #3d2766 24% 45%, #4d2d70 45% 66%, #5f3478 66% 85%, #743b7b 85%); }
+      #loading.done { opacity: 0; pointer-events: none; }
+      #title { position: absolute; top: 0; left: 50%; width: calc(1754 * var(--u)); margin-left: calc(-877 * var(--u)); }
+      /* The bar: the dark board turns into the yellow one, from the left */
+      #bar { position: absolute; top: calc(716 * var(--u)); left: 50%; width: calc(640 * var(--u)); height: calc(242 * var(--u)); margin-left: calc(-320 * var(--u)); }
+      .board { position: absolute; inset: 0; background: url("board.webp") center / 100% 100%; color: #c3cdca;
+        font-size: calc(96 * var(--u)); line-height: calc(222 * var(--u)); }
+      .board--full { background-image: url("board-full.webp"); color: #150d1f; transition: clip-path 0.3s;
+        clip-path: inset(0 calc(92% - 84% * var(--loaded)) 0 0); } /* from under one leaf to under the other */
+      #error { position: absolute; top: calc(970 * var(--u)); left: 5%; right: 5%; color: #ffcf24; font-size: max(16px, calc(34 * var(--u))); }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1"></canvas>
+    <div id="loading">
+      <img id="title" src="title.webp" alt="Midwest Macabre">
+      <div id="bar"><div class="board">Loading</div><div class="board board--full" aria-hidden="true">Loading</div></div>
+      <div id="error"></div>
+    </div>
+    <script src="Build/Browser.loader.js"></script>
+    <script>
+      const canvas = document.querySelector("#game"), loading = document.querySelector("#loading");
+      canvas.addEventListener("contextmenu", e => e.preventDefault());
+      createUnityInstance(canvas, {
+        dataUrl: "Build/Browser.data.unityweb",
+        frameworkUrl: "Build/Browser.framework.js.unityweb",
+        codeUrl: "Build/Browser.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Midwest Macabre",
+        productVersion: "0.1.0",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // sharper is slower
+      }, progress => { loading.style.setProperty("--loaded", progress); })
+        .then(() => { loading.classList.add("done"); setTimeout(() => loading.remove(), 500); canvas.focus(); })
+        .catch(error => { document.querySelector("#error").textContent = "It couldn't start: " + error; });
+    </script>
+  </body>
+</html>
